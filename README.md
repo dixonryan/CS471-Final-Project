@@ -1,6 +1,6 @@
 # HMM Location Predictor — CS471 Final Project
 
-C1C Ryan and C1C Castellanos
+C1C Ryan and C1C Castellanos; README written by Claude
 
 **Double-click `Start HMM Predictor.pyw` to run everything.** A Hidden Markov Model that estimates a moving object's true position from noisy, irregularly timed 3D location reports (for example, sonar contacts on a submarine) and predicts where it will be 2, 5 and 10 seconds later. The model **learns** its two parameters, the sensor noise (σ) and how likely the object is to keep its heading (P_KEEP), either from training data or on its own as it sees more tracks.
 
