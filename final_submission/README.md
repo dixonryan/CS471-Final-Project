@@ -29,7 +29,7 @@ On 50 test tracks it never trained on, the trained HMM has **30% less error than
 
 Long jobs show their progress live and can be stopped. Every script also runs from a terminal, as listed above (from the project folder), with no options; settings are constants at the top of each file. Paths are always relative to the project folder, which each script finds from its own location, so the project works wherever it's downloaded.
 
-**Reproducible:** every random number comes from a fixed seed, so these produce **the same files and the same numbers every time**. The data and `results/` are already included. The trained model is not: click **Train → Train model** (about 7 minutes, or `python src/learn_params.py`) and you get exactly the model behind the report and `results/` (σ 0.700, P_KEEP 0.930). Until then, the Results tab is grayed out and Predict's "Trained model" falls back to the hand-set values.
+**Reproducible:** every random number comes from a fixed seed, so these produce **the same files and the same numbers every time**. The data, the trained model (`model/trained_params.json`: σ 0.700, P_KEEP 0.930) and `results/` are all included, so everything works right away. To reproduce the training yourself, click **Train → Train model** (about 7 minutes, or `python src/learn_params.py`) with the default settings; you'll get exactly the same model and, after **Evaluate model**, the same results.
 
 **Your own data:** a CSV whose first line is `t,x,y,z`, then one row per report. `t` is in seconds (gaps can be uneven); x, y, z can be in any unit as long as all three use the same one.
 
@@ -62,7 +62,7 @@ final_submission/
 | `data/demo_learning_track.csv` | Demo for Keep learning: very noisy (σ 2.0) and turns every 1–3 s. One run moves σ 0.70 → 0.91 and P_KEEP 0.93 → 0.88. Retrain afterwards to undo. |
 | `data/tests/`, `data/test_keys/` | 50 test tracks and their answer keys (never used for training) |
 | `data/train/` | 100 training tracks with their full true paths |
-| `model/trained_params.json` | Made by training: σ, P_KEEP and box size (set from σ), plus the training history |
+| `model/trained_params.json` | The trained model: σ, P_KEEP and box size (set from σ), plus the training history |
 | `results/` | Tables and graphs from training, evaluation and failure analysis |
 | `docs/HMM_Final_Report.pdf` | Final report (5 pages) |
 | `docs/HMM_Predictor_Tutorial.pdf`, `docs/HMM_Predictor_Documentation.pdf` | How to use it, and the full reference |
