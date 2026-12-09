@@ -24,7 +24,7 @@ Predicts where a moving object will be, using a Hidden Markov Model and the forw
 ## Quick start
 
 ```
-cd ARCHIVE
+cd ARCHIVE_L36_CHECKPOINT
 python generate_tracks.py           # makes test_track.csv plus 50 test tracks and answer keys
 python hmm_predict.py test_track.csv
 ```

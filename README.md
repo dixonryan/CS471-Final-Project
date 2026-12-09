@@ -45,7 +45,7 @@ CS471-Final-Project/
 ├── model/                    the trained model (made by src/learn_params.py)
 ├── results/                  tables and graphs
 ├── docs/                     the report and the guides
-└── ARCHIVE/                  old: the Lesson 36 checkpoint, its README, and the course guide
+└── ARCHIVE_L36_CHECKPOINT/   old: the Lesson 36 checkpoint, its README, and the course guide
 ```
 
 | File | Purpose |
@@ -68,7 +68,7 @@ CS471-Final-Project/
 | `docs/HMM_Final_Report.pdf` | Final report (5 pages) |
 | `docs/HMM_Predictor_Tutorial.pdf`, `docs/HMM_Predictor_Documentation.pdf` | How to use it, and the full reference |
 | `docs/PROJECT_OVERVIEW.txt` | Project summary and detailed notes |
-| `ARCHIVE/` | **Old, for reference only:** the Lesson 36 checkpoint (terminal-only predictor, its test tracks and predictions), its original README, and the course's project guide. Nothing in the final project uses it. |
+| `ARCHIVE_L36_CHECKPOINT/` | **Old, for reference only:** the Lesson 36 checkpoint (terminal-only predictor, its test tracks and predictions), its original README, and the course's project guide. Nothing in the final project uses it. |
 
 ## How it works
 

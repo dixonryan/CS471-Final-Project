@@ -43,7 +43,7 @@ STILL TO DO BEFORE SUBMITTING
   [ ] Run it once on YOUR Windows PC (everything was tested on Linux only):
       open the program, click Test -> "Run code tests", then Predict -> Run.
   [x] Pushed to GitHub (dixonryan/CS471-Final-Project), project at the repo top
-      level; Lesson 36 checkpoint, old README and course guide in ARCHIVE/.
+      level; Lesson 36 checkpoint, old README and course guide in ARCHIVE_L36_CHECKPOINT/.
   [ ] Final tag (user will say when).
   [ ] Lesson 41 presentation (not started).
   [ ] Optional: make the GUI look nicer (plain tkinter right now).
@@ -166,7 +166,7 @@ CS471-Final-Project/   (repo root; locally the folder is "final_submission". Dec
   data/tests/       test_track_001..050.csv (inputs)
   data/test_keys/   test_track_001..050_key.csv (answer keys)
   data/train/       train_track_001..100.csv + _truth.csv (true path, 0.1 s)
-  ARCHIVE/          OLD, reference only: Lesson 36 checkpoint (hmm_predict.py,
+  ARCHIVE_L36_CHECKPOINT/          OLD, reference only: Lesson 36 checkpoint (hmm_predict.py,
                     generate_tracks.py, tests, keys, predictions, AI_Test.zip,
                     its PDFs), its original README, 471_Final_Project_Guide.pdf.
   results/          results_table.csv, per_track_errors.csv,
