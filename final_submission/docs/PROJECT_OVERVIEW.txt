@@ -1,0 +1,317 @@
+================================================================================
+ CS471 FINAL PROJECT -- HMM LOCATION PREDICTOR -- PROJECT OVERVIEW
+ C1C Ryan and C1C Castellanos            status as of 9 December 2026
+================================================================================
+
+--------------------------------------------------------------------------------
+ BLUF (for people)
+--------------------------------------------------------------------------------
+WHAT IT IS
+  A Hidden Markov Model that takes noisy, unevenly timed 3D position reports
+  (CSV: t,x,y,z) and predicts where the object will be 2, 5 and 10 seconds
+  after the last report, with a +/- uncertainty. It LEARNS its two parameters
+  (sensor noise and how likely the object keeps its heading) from training
+  data, or on its own from every track it sees.
+
+HOW TO RUN IT
+  1. Install Python 3.8+ from python.org (tick "Add Python to PATH").
+  2. Download/unzip, open final_submission, double-click "Start HMM Predictor.pyw".
+     (First time: click "Install matplotlib" if asked.)
+  3. Everything is a button. Two halves: Predict (use the model) and Train
+     (Train / Results tabs; Results grayed out until trained), plus a
+     separate Code tests tab on the far right (checks code, not the model).
+
+HOW GOOD IT IS (50 test tracks it never trained on)
+  - 30% less error than "assume it stays put" 10 s ahead (6.04 vs 8.68),
+    closer on 43 of 50 tracks. 28% less at 5 s. Only 9% less at 2 s.
+  - Its +/- circle is trustworthy: truth inside it on 45/50 tracks at 10 s,
+    inside 2x the circle on 50/50.
+  - It only loses when it gets the object's DIRECTION wrong (never lost when
+    its direction was within 30 degrees).
+  - All 24 code tests pass. (Accuracy is shown by Results -> Evaluate model;
+    the old pass/fail accuracy tests, test_accuracy.py, were removed Dec 9 as
+    redundant with it -- user decision.)
+
+WHAT'S IN THE BOX
+  Code, GUI, both test suites, training/test data, the trained model, results
+  tables and graphs, README.md, and three PDFs: HMM_Final_Report.pdf,
+  HMM_Predictor_Tutorial.pdf (how to use), HMM_Predictor_Documentation.pdf
+  (reference).
+
+STILL TO DO BEFORE SUBMITTING
+  [ ] Run it once on YOUR Windows PC (everything was tested on Linux only):
+      open the program, click Test -> "Run code tests", then Predict -> Run.
+  [ ] Push final_submission to the GitHub repo.
+  [ ] Lesson 41 presentation (not started).
+  [ ] Optional: make the GUI look nicer (plain tkinter right now).
+
+
+================================================================================
+ IN-DEPTH (for an AI agent picking this project up)
+================================================================================
+
+1. CONTEXT
+--------------------------------------------------------------------------------
+- Course: USAFA CS471 (Intro to AI). Final project, graded at Lesson 41:
+  150-pt deliverable + 25-pt presentation. Rubric (150): Algorithm &
+  correctness 40, Complete functional MVP 25, Experimental design & baseline
+  25, Quantitative performance analysis 30, Testing & reproducibility 15,
+  Documentation & limitations 15. The project guide also requires proving the
+  AI "learned or optimized" its task with mathematical metrics (e.g.
+  convergence graphs) and discussing tactical implications of successes and
+  failures. Students must be able to explain every line of code.
+- Course reference: Lesson 23 HMM write-up (forward algorithm, notation
+  B(X_t), B_bar(X_t), alpha). Keep the notation and the complexity at that
+  level -- undergrad, not research-grade. This is the team's strongest stated
+  preference: SIMPLE and EXPLAINABLE beats clever.
+- Checkpoint (Lesson 36) scored 42/50; lost 5 on "Basic Correctness
+  Verification" (ground-truth files supplied but quantitative checks not in
+  the report). The final fixes this with evaluate.py (quantitative
+  comparison against the answer keys) and analyze_failures.py.
+- Team: C1C Ryan (the user; only one who commits to the repo) and C1C
+  Castellanos (Diego). They designed it together and directed Claude, which
+  wrote the code/tests/docs. Write documents in first person plural ("we").
+- The user's machine is Windows. This sandbox was Linux. Nothing has been run
+  on Windows yet.
+
+2. DESIGN DECISIONS (made by the team -- don't silently change them)
+--------------------------------------------------------------------------------
+- General 3D tracks (submarine was just the example). Units are arbitrary but
+  x, y, z share one unit; t is seconds; timestamps are NOT evenly spaced.
+- Hidden state = (grid box, direction). 6 axis directions (+x,-x,+y,-y,+z,-z)
+  + STOPPED = 7 directions. Fractional time steps are kept.
+- NO boundaries: the grid is endless; the belief only stores states with
+  probability >= MIN_PROB.
+- Speed is NOT a hidden state: estimated per track from the reports.
+- Predictor output: a "CURRENT ESTIMATE" table (one row per report) then
+  "PREDICTIONS" at 2/5/10 s with +/- uncertainty. No "most likely box".
+- Box size: training sets it to the power of ten closest to the learned sigma
+  (0.7 -> 1.0; km data with sigma 0.007 -> 0.01) and saves it in
+  trained_params.json ("box_size"; older models without it use 1.0). Locked on
+  the Predict tab for Trained, editable for Hand-set. A grid search over box
+  sizes was tried and reverted: too complex for the project's level.
+- Predict tab plots: "3D (drag to rotate)" (default; floor shadows + drop
+  lines for height, rings = +/- uncertainty) or "2D (top + side)", plus
+  "Zoom to the end" (last 10 reports + predictions) and "Reset view".
+- Parameters: "Hand-set" or "Trained model" (radio), plus a "Keep learning
+  from each track" checkbox that only works with the trained model. Keep
+  learning UPDATES trained_params.json itself (user's choice) and persists
+  between runs; retraining (Train tab / learn_params.py) starts it over.
+  Learning rate adjustable (default 0.002 = training's final decayed rate).
+  (This replaced an earlier hand/trained/"self" toggle with a separate
+  self_learned.json file.)
+- No command-line flags anywhere; settings are constants at the top of each
+  file. hmm_predict.py takes exactly one argument (the CSV).
+- Everything must be doable from the GUI (no terminal). Plain tkinter for now;
+  aesthetics deferred.
+- matplotlib is the only dependency (GUI + graphs). hmm_predict.py and
+  hmm_learning.py are pure Python.
+
+3. FILES
+--------------------------------------------------------------------------------
+final_submission/   (Dec 9: reorganized into folders. Every script works from the
+                     project folder, found from its own file location:
+                     hmm_predict.PROJECT_FOLDER = parent of src/. Script
+                     __main__ blocks os.chdir() there, so all paths are relative
+                     to the project and work wherever it is downloaded.)
+  Start HMM Predictor.pyw   launcher (double-click; no console window). chdir to
+                            its own folder, adds src/ to sys.path. If
+                            matplotlib is missing, shows a window with an
+                            "Install matplotlib" button (pip via
+                            sys.executable), then opens gui.main().
+  requirements.txt          matplotlib>=3.6 (3D view uses view_init(roll=)).
+  src/gui.py       (1017 ln) tkinter window. Two halves (Predict | Train with
+                            Train + Results tabs) + a Code tests tab. Classes:
+                            PredictTab, JobRunner, JobPanel, ImageView,
+                            TrainingGraph (live curves parsed from training's
+                            printed lines), TrainTab, TestTab (PASS/FAIL
+                            checklist), ResultsTab, App. Predict runs
+                            in-process in a thread; the other tabs run
+                            src/<script> as subprocesses (cwd = project folder)
+                            and stream output into a log with a Stop button.
+                            Train passes its settings via python -c "import
+                            sys; sys.path.insert(0,'src'); import learn_params
+                            as L; L.X=...; L.main()".
+  src/hmm_predict.py (477 ln) THE HMM. PROJECT_FOLDER, settings
+                            (PARAM_SOURCE, KEEP_LEARNING, LEARNING_RATE...),
+                            set_params(sigma, p_keep, box_size=1.0),
+                            load_params(source), describe_model, direction_change_prob,
+                            box_of/center/move, emission_prob, prior,
+                            predict_one_box, predict, update, run_filter
+                            (show=, estimates=), record, predict_future,
+                            summarize, estimate_speed, read_track, main.
+  src/hmm_learning.py (203 ln) sigma_terms_from_truth, sigma_terms_from_reports,
+                            true_position_at, holdout_error, distance,
+                            gradient_step, can_learn_p_keep, load_model,
+                            keep_learning, load_json/save_json.
+                            TRAINED_FILE = model/trained_params.json.
+  src/learn_params.py (184 ln) training on data/train/ ->
+                            model/trained_params.json and
+                            results/training_curves.png. Uses multiprocessing.
+  src/generate_tracks.py (184)  synthetic data into data/ (see section 6).
+  src/evaluate.py  (243 ln) evaluation -> results/ (see section 8).
+  src/analyze_failures.py (167) failure analysis -> results/failure_analysis.*
+  src/test_code.py (269 ln) 24 unittest code tests.
+  data/demo_track.csv            36 reports, sigma 0.7: E, N, up, stop, W (ends heading -x).
+  data/demo_learning_track.csv   300 reports, sigma 2.0, turns every 1-3 s. One keep-learning
+                            run: sigma 0.700->0.907, P_KEEP 0.930->0.880 (cap hit);
+                            run takes ~20 s. Re-running it re-adds the same misses.
+  model/trained_params.json THE MODEL: sigma 0.6999, p_keep 0.9302, box 1, 100 tracks,
+                            sigma running totals (9000 misses), history; keep
+                            learning updates it in place.
+  data/test_track.csv / data/test_track_key.csv   sample track (seed 3) + answer key.
+  data/tests/       test_track_001..050.csv (inputs)
+  data/test_keys/   test_track_001..050_key.csv (answer keys)
+  data/train/       train_track_001..100.csv + _truth.csv (true path, 0.1 s)
+  results/          results_table.csv, per_track_errors.csv,
+                    failure_analysis.csv, uncertainty_check.csv, and PNGs: training_curves,
+                    error_vs_time, failure_analysis.
+  README.md         setup + exact commands (GitHub front page).
+  docs/: HMM_Final_Report.pdf (5 pages; the assignment caps it at 3-5, with a
+  "did results match expectations" part and a "Tactical implications"
+  section), HMM_Predictor_Tutorial.pdf,
+  HMM_Predictor_Documentation.pdf
+  .gitignore        __pycache__/
+NOTE: the PDFs were generated with reportlab scripts that live outside this
+folder (in the build workspace) and are NOT included. To change a PDF, either
+regenerate it with a new script or edit the content another way; keep numbers
+consistent with results/.
+
+4. FILE FORMATS
+--------------------------------------------------------------------------------
+- Track:       header t,x,y,z ; rows sorted by time on read (read_track).
+- Answer key:  header seconds_after_last_report,t,x,y,z ; rows for 2, 5, 10.
+- Train truth: header t,x,y,z ; true path every 0.1 s up to the last report.
+- trained_params.json: sigma, p_keep, tracks, sigma_sum, sigma_count,
+  learned_after_training, learning_history[], learning_rate, decay_steps,
+  batch_size, epochs, start_p_keep, sigma_history[], p_keep_history[].
+
+5. THE MODEL (hmm_predict.py)
+--------------------------------------------------------------------------------
+- Belief B is a dict {(box, direction): probability}. box = (ix, iy, iz)
+  integer cube of side BOX_SIZE (1.0); box_of uses floor(coord / BOX_SIZE).
+- Transition per box of travel: P_KEEP keep; leftover (1-P_KEEP) split 20%
+  to each of four 90-degree turns, 10% reverse, 10% stop.
+  set_params(sigma, p_keep) sets P_TURN = .2*left, P_REVERSE = P_STOP = .1*left.
+  STOPPED: stay 0.90, start 0.10/6 per direction (not learned).
+- predict(B, speed, dt): boxes = speed*dt/BOX_SIZE; int part = full
+  predict_one_box steps; fractional part f mixes f*moved + (1-f)*not-moved.
+- update: B = alpha * exp(-d^2 / 2 sigma^2) * B_bar ; if total is 0, restart
+  from prior(report). drop_tiny removes p < MIN_PROB (1e-6), so the belief
+  sums to ~0.9999x, not exactly 1 (test allows 0.1%).
+- prior(report): uniform over all states within 3 sigma of the first report.
+- estimate_speed: median over i of (|dx|+|dy|+|dz|)/(dt) between reports 3
+  apart. City-block distance ON PURPOSE (6-direction model moves one axis at
+  a time).
+- predict_future: incremental Predict (no Update) to each PREDICT_TIMES entry.
+- summarize: expected position (sum P(box)*center), std (total, not per axis),
+  most likely direction + its probability.
+- IMPORTANT import detail: hmm_predict imports hmm_learning and vice versa.
+  The __main__ block does `import hmm_predict; hmm_predict.main()` so the
+  script and hmm_learning share ONE copy of the module globals. Don't "fix"
+  this; parameters live in module globals set by set_params.
+
+6. DATA (generate_tracks.py)
+--------------------------------------------------------------------------------
+- Object starts uniformly in 20x20x10, random heading, constant speed
+  U(0.5, 1.5), heading nudged by N(0, 0.15*sqrt(0.1)) every 0.1 s, no walls.
+- 30 reports per track, gaps U(0.5, 3.0) s, Gaussian noise SIGMA 0.7 per axis.
+- Seeds: SAMPLE 3, TESTS 0, TRAIN 1 -> identical files every run. The 50 test
+  tracks are identical to the checkpoint's test set.
+
+7. LEARNING (hmm_learning.py, learn_params.py)
+--------------------------------------------------------------------------------
+- SIGMA (training): sqrt(mean over reports and axes of (report - truth)^2).
+- SIGMA (self, no truth): for each interior report, w2=(t_i - t_{i-1})/(t_{i+1}
+  - t_{i-1}), w1 = 1-w2; miss = report - (w1*prev + w2*next); sigma^2 =
+  mean(miss^2 / (1 + w1^2 + w2^2)). Added to the model's running totals
+  (sigma_sum / sigma_count); training put ~9000 misses in, so one new track
+  (~90) moves sigma ~1%. No learning rate needed for sigma -- it's an average.
+- P_KEEP: finite-difference gradient descent on HOLDOUT error. Hide the last
+  HOLDOUT=5 reports, filter the rest, predict to the hidden times with
+  p +/- NUDGE (0.02), error = mean distance to targets (truth when training,
+  the hidden reports when keep learning).
+    slope = (err_hi - err_lo) / (2*NUDGE); step = -lr*slope clipped to
+    +/-MAX_STEP (0.05); P_KEEP clamped to [0.50, 0.97] (0.97 so p+NUDGE < 1;
+    p = 1.0 broke the filter and caused a huge bogus slope -- a real bug that
+    was fixed this way).
+- Training: BATCH_SIZE 5, EPOCHS 2 (40 steps), LEARNING_RATE 0.01 with decay
+  lr/(1+(step-1)/DECAY_STEPS=10), START_P_KEEP 0.60 (deliberately poor so the
+  learning is visible). Result: 0.60 -> ~0.90 by step 12 -> 0.930 final;
+  pass-2 error on the same batches 4.12 vs pass-1 4.55. Takes ~7 min (2 cores).
+- Keep learning (hmm_learning.keep_learning): one gradient step per CSV (lr
+  from the GUI or LEARNING_RATE, default 0.002) + sigma totals, saved into
+  trained_params.json; ~3 s extra per run. With no trained model it starts
+  from the hand-set values (sigma_count 0) and builds one up. NOTE: because it
+  edits trained_params.json, evaluate.py results change
+  after keep learning is used -- retrain to get the reported numbers back.
+- WHY NOT COUNT TRANSITIONS: counting true box-to-box moves gives P_KEEP ~0.19
+  (diagonals alternate axes) and makes predictions WORSE than "stays put"
+  (9.15 vs 8.68 at 10 s). Model misspecification; it's a key point in the
+  report. Also tried: self-learning sigma from innovations (report minus
+  predicted mean, minus predicted variance) -- collapsed to 0; rejected.
+
+8. EVALUATION & RESULTS (all reproducible, fixed seeds)
+--------------------------------------------------------------------------------
+Error = Euclidean distance predicted vs true; mean +/- std over 50 test tracks.
+                          2 s            5 s            10 s
+  HMM (trained)           1.91 +/- 0.91  3.28 +/- 1.59  6.04 +/- 2.53
+  HMM (untrained .7/.60)  2.00 +/- 0.74  4.32 +/- 1.27  8.42 +/- 2.37  (control)
+  Straight line (2 pts)   3.22 +/- 2.04  6.67 +/- 4.56  12.52 +/- 8.82
+  Stays put (baseline)    2.10 +/- 0.78  4.53 +/- 1.33  8.68 +/- 2.43
+  Counted P_KEEP (0.19)   2.47 / 4.99 / 9.15 (printed by evaluate.py, not a table row)
+  (Hand-set .7/.90 scored 1.85 / 3.30 / 6.38 -- close to trained; it was dropped
+  from evaluate.py, and the untrained control uses training's start values.)
+  Trained vs stays put: 9% / 28% / 30% less error; closer on 27 / 38 / 43 of 50.
+- Removed from evaluate.py (Dec 9, user wanted a simple Results tab): the
+  self-learning curve and the sensor-noise experiment. Old numbers, no longer
+  reproduced by the code: noise 31% / 28% / 13% advantage at sigma .3/.7/1.5;
+  self-learning 10 s error 8.42 -> 6.35 after 10 tracks.
+- Uncertainty calibration (analyze_failures.py -> results/uncertainty_check.csv):
+  truth inside 1x the +/- circle on 36/42/45 of 50 at 2/5/10 s; inside 2x on
+  48/50/50.
+- Failure analysis (analyze_failures.py, 10 s): losers 002, 015, 024, 030,
+  037, 039, 042. Losers' direction error averages 100 deg vs 34 deg for
+  winners; 0 losses among the 20 tracks with direction error < 30 deg.
+  Causes: "thinks it stopped" (030/037/039, P(stop) .17-.39, 98-173 deg off),
+  turned after last report (002/024/042, 26-61 deg), misread diagonal (015).
+  Global bias: predictions move only ~68% as far as the object really does.
+- Run times on 2 cores: test_code ~25 s, learn_params
+  ~7 min, evaluate ~2-5 min, analyze_failures ~40 s, one prediction 1-4 s.
+
+9. GOTCHAS / KNOWN ISSUES
+--------------------------------------------------------------------------------
+- Untested on Windows. Likely risks: .pyw file association (fix: right-click
+  > Open with > Python), pythonw + subprocess/multiprocessing behavior, pip
+  install permissions in the launcher, os.startfile for "Open results folder".
+- multiprocessing scripts need the `if __name__ == "__main__":` guard (spawn
+  on Windows). Worker functions must stay importable at module level.
+- GUI work() sets hmm.BOX_SIZE / hmm.PREDICT_TIMES globals; summarize/predict
+  read them.
+- test_track.csv (seed 3) is a FAILURE example (HMM thinks the object
+  stopped); use data/tests/test_track_001.csv for demos.
+- Earlier attempt to write directly into the user's Documents folder via the
+  desktop bridge failed (prompt timed out / folder not found). Deliver as zip.
+- Content guardrail: keep "implications" framed around search and rescue /
+  general tracking, not targeting.
+
+10. HOW TO REPRODUCE EVERYTHING (terminal equivalents of the GUI buttons)
+--------------------------------------------------------------------------------
+  (from the project folder; each script also works when started from elsewhere)
+  pip install -r requirements.txt
+  python src/generate_tracks.py      # data/ (identical every run)
+  python src/learn_params.py         # model/trained_params.json + training_curves.png
+  python src/test_code.py            # 24 code tests
+  python src/evaluate.py             # results table + graph + counting result
+  python src/analyze_failures.py     # failure analysis csv + graph
+  python src/hmm_predict.py data/tests/test_track_001.csv
+  python src/gui.py                  # or double-click Start HMM Predictor.pyw
+
+11. OPEN ITEMS / LIKELY NEXT REQUESTS
+--------------------------------------------------------------------------------
+- Windows verification; GitHub push.
+- GUI styling (sv-ttk was suggested earlier; user deferred aesthetics).
+- Lesson 41 presentation (slides) built from HMM_Final_Report.pdf content.
+- When editing code: keep every line commented, keep Lesson 23 notation,
+  keep it simple, update README + PDFs + this file so numbers stay consistent,
+  and re-run test_code.py (and evaluate.py if the model changed).

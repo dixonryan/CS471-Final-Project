@@ -1,0 +1,1 @@
+matplotlib>=3.6   # plots and the 3D view (everything else is the Python standard library)

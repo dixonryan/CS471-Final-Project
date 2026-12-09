@@ -1,31 +1,22 @@
 # CS471 Final Project: HMM Location Predictor
 
-Predicts where a moving object will be, using a Hidden Markov Model and the forward algorithm on noisy 3D location reports. Plain Python, no libraries.
+C1C Ryan and C1C Castellanos
 
-## 📘 Start here: [Tutorial (PDF)](checkpoint/HMM_Predictor_Tutorial.pdf)
-^Note: There are already test cases, etc, generated for you in the repo
+A Hidden Markov Model that estimates a moving object's true position from noisy, unevenly timed 3D location reports and predicts where it will be 2, 5 and 10 seconds after the last report. It learns its own parameters. On 50 test tracks it never trained on, it has **30% less error than assuming the object stays where it was last seen**, 10 seconds ahead.
 
-## Documentation
+## 📘 The final project is in [`final_submission/`](final_submission/)
 
-- **[HMM Predictor Tutorial](checkpoint/HMM_Predictor_Tutorial.pdf)**: walkthrough of how to use the predictor
-- **[HMM Predictor Documentation](checkpoint/HMM_Predictor_Documentation.pdf)**: full write-up of the model and implementation
-- **[Final Project Guide](471_Final_Project_Guide.pdf)**: course assignment guide
+- **Start here:** [final_submission/README.md](final_submission/README.md), with setup, how to run everything, and how to reproduce the results
+- **Final report:** [final_submission/docs/HMM_Final_Report.pdf](final_submission/docs/HMM_Final_Report.pdf)
+- **Tutorial:** [final_submission/docs/HMM_Predictor_Tutorial.pdf](final_submission/docs/HMM_Predictor_Tutorial.pdf)
+- **Full documentation:** [final_submission/docs/HMM_Predictor_Documentation.pdf](final_submission/docs/HMM_Predictor_Documentation.pdf)
 
-## Quick start
+Quick start: install Python 3.8+, download this repository, open `final_submission`, and double-click **`Start HMM Predictor.pyw`** (it offers to install matplotlib, the one dependency, if it's missing).
 
-```
-cd checkpoint
-python generate_tracks.py           # makes test_track.csv plus 50 test tracks and answer keys
-python hmm_predict.py test_track.csv
-```
-
-The input CSV needs a header row `t,x,y,z` (t in seconds). The program prints a current position estimate for each report, then predicts the position 2, 5 and 10 seconds after the last report, with uncertainty.
-
-## Files
+## Repository layout
 
 | Path | What it is |
 |---|---|
-| [checkpoint/hmm_predict.py](checkpoint/hmm_predict.py) | The HMM predictor |
-| [checkpoint/generate_tracks.py](checkpoint/generate_tracks.py) | Generates synthetic test tracks and answer keys |
-| [checkpoint/predictions/](checkpoint/predictions/) | Predictor output for the 50 test tracks |
-| [checkpoint/AI_Test.zip](checkpoint/AI_Test.zip) | Archive of the test predictions |
+| [final_submission/](final_submission/) | **The final project (Lesson 41):** the program, data, results, tests, report and guides |
+| [checkpoint/](checkpoint/) | The earlier "Ugly but Functional" checkpoint (Lesson 36): terminal-only predictor and its test tracks |
+| [471_Final_Project_Guide.pdf](471_Final_Project_Guide.pdf) | Course assignment guide |

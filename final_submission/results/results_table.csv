@@ -1,0 +1,13 @@
+method,seconds_ahead,mean_error,std_error,tracks_closer_than_stays_put
+HMM (trained),2,1.909,0.912,27
+HMM (trained),5,3.281,1.588,38
+HMM (trained),10,6.040,2.527,43
+HMM (untrained),2,1.997,0.740,33
+HMM (untrained),5,4.321,1.275,36
+HMM (untrained),10,8.423,2.365,40
+Straight line,2,3.221,2.039,14
+Straight line,5,6.669,4.560,17
+Straight line,10,12.519,8.821,17
+Stays put,2,2.102,0.784,0
+Stays put,5,4.528,1.330,0
+Stays put,10,8.677,2.431,0
