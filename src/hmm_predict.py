@@ -7,7 +7,7 @@ HOW TO RUN (one argument, nothing else):
     python src/hmm_predict.py data/test_track.csv
 
   Settings (including where the parameters come from) are at the top of this
-  file, under SETTINGS.  There is also a GUI: python gui.py
+  file, under SETTINGS.  There is also a GUI: python src/gui.py
 
   The CSV needs a header row t,x,y,z.  t is in seconds; gaps can be uneven.
 
@@ -280,7 +280,12 @@ def update(B_bar, report):
     total = sum(B.values())
     if total == 0:
         # the report is nowhere near anything we predicted -> start over from it
-        return update(prior(report), report)
+        B = {(box, d): emission_prob(report, box) * p for (box, d), p in prior(report).items()}
+        total = sum(B.values())
+    if total == 0:
+        # still nothing: SIGMA is tiny compared with BOX_SIZE, so even the report's
+        # own box scores 0.  Put the whole belief in the report's box.
+        return {(box_of(report), d): 1 / len(DIRECTIONS) for d in DIRECTIONS}
     # alpha = 1 / total, so the new belief adds up to 1
     alpha = 1 / total
     B = {state: alpha * p for state, p in B.items()}
@@ -390,11 +395,25 @@ def estimate_speed(times, reports, gap=3):
 # Input / output
 # ---------------------------------------------------------------------------
 def read_track(path):
-    """Read t,x,y,z rows; returns (times, points) sorted by time."""
+    """Read t,x,y,z rows; returns (times, points) sorted by time.
+    Also reads CSVs saved by Excel: "utf-8-sig" skips the invisible mark Excel
+    puts at the start of "CSV UTF-8" files, headers like "T, X, Y, Z" are fine,
+    and empty rows (Excel sometimes adds ",,,") are skipped."""
     rows = []
-    with open(path, newline="") as f:
-        for row in csv.DictReader(f):           # each row is {"t": ..., "x": ..., ...}
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        reader = csv.DictReader(f)
+        # tidy the header: " X" -> "x"
+        reader.fieldnames = [name.strip().lower() for name in (reader.fieldnames or [])]
+        missing = [c for c in "txyz" if c not in reader.fieldnames]
+        if missing:
+            raise ValueError(f"{os.path.basename(path)}: the first line must be the header t,x,y,z "
+                             f"(missing {', '.join(missing)})")
+        for row in reader:                      # each row is {"t": ..., "x": ..., ...}
+            if not (row["t"] or "").strip():
+                continue                        # empty row
             rows.append((float(row["t"]), float(row["x"]), float(row["y"]), float(row["z"])))
+    if not rows:
+        raise ValueError(f"{os.path.basename(path)} has no reports (only a header)")
     rows.sort()                                 # sorts by t (the first item)
     times = [r[0] for r in rows]                # list of times
     points = [r[1:] for r in rows]              # list of (x, y, z)

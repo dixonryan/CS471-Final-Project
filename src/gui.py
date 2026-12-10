@@ -264,6 +264,10 @@ class PredictTab:
             problems.append("P_KEEP must be between 0 and 1.")
         if settings["box"] <= 0:
             problems.append("Box size must be more than 0.")
+        elif settings["sigma"] > 0 and settings["box"] < settings["sigma"] / 3:
+            # tiny boxes = huge numbers of states: the run would take far too long
+            problems.append(f"Box size is too small for this sensor noise (it would take far too long). "
+                            f"Use at least sigma / 3 = {settings['sigma'] / 3:.3g}.")
         if not settings["times"] or settings["times"][0] <= 0:
             problems.append("Prediction times must be more than 0.")
         if settings["rate"] < 0:
@@ -327,7 +331,9 @@ class PredictTab:
         self.running = False
         self.run_button.config(state="normal")
         self.status.config(text="Error -- see message.")
-        messagebox.showerror("Error", f"{type(error).__name__}: {error}")
+        # a problem with the file (ValueError) gets its plain message; anything else also shows its type
+        text = str(error) if isinstance(error, ValueError) else f"{type(error).__name__}: {error}"
+        messagebox.showerror("Error", text)
 
     # -----------------------------------------------------------------------
     # Showing the results
@@ -789,9 +795,9 @@ class TrainTab:
                                  f"P_KEEP between {learning.P_KEEP_MIN} and {learning.P_KEEP_MAX}.")
             return
         # same as "python learn_params.py", with this tab's settings
-        code = "import sys; sys.path.insert(0, 'src'); import learn_params as L; " + "; ".join(f"L.{k} = {v}" for k, v in values.items()) + "; L.main()"
-        self.graph.start()
+        code = "import os, sys; sys.path.insert(0, os.path.abspath('src')); import learn_params as L; " + "; ".join(f"L.{k} = {v}" for k, v in values.items()) + "; L.main()"
         if self.panel.run(["-c", code], "Training", self.trained, on_line=self.graph.read_line):
+            self.graph.start()            # clear the graph for the live curves
             self.training = True
             self.on_trained()             # grays out Test and Results while training runs
 

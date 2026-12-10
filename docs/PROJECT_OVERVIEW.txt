@@ -287,6 +287,14 @@ Error = Euclidean distance predicted vs true; mean +/- std over 50 test tracks.
 
 9. GOTCHAS / KNOWN ISSUES
 --------------------------------------------------------------------------------
+- Dec 9 functional review (fresh clone, Windows-style "spawn" workers, scripted
+  click-through of every GUI button: 28/28 checks pass). Fixed: read_track now
+  accepts Excel files (UTF-8 BOM via utf-8-sig, ",,," blank rows, "T, X, Y, Z"
+  headers) and gives a clear ValueError for header-only / no-header files;
+  update() no longer recurses forever when SIGMA << BOX_SIZE (falls back to the
+  report's box); keep learning won't set sigma to 0 on noise-free data; GUI
+  refuses hand-set box < sigma/3 (too many states); Train's -c command uses an
+  absolute src path (Windows spawn); file errors show a plain message.
 - Untested on Windows. Likely risks: .pyw file association (fix: right-click
   > Open with > Python), pythonw + subprocess/multiprocessing behavior, pip
   install permissions in the launcher, os.startfile for "Open results folder".

@@ -166,7 +166,7 @@ def keep_learning(times, reports, model, learning_rate):
     total, count = sigma_terms_from_reports(times, reports)
     model["sigma_sum"] += total
     model["sigma_count"] += count
-    if model["sigma_count"] > 0:
+    if model["sigma_count"] > 0 and model["sigma_sum"] > 0:     # (perfectly clean data would give 0)
         model["sigma"] = math.sqrt(model["sigma_sum"] / model["sigma_count"])
 
     # P_KEEP: one gradient step using this track's hidden reports as the check
